@@ -1,5 +1,7 @@
 // nebula prototype entry point (the multiplexer).
 const std = @import("std");
 pub fn main() !void {
-    std.debug.print("not implemented yet\n", .{});
-}
+    var args = std.process.args();
+    _ = args.skip();
+    const out = std.io.getStdOut().writer();
+    if (args.next()) |a| {
