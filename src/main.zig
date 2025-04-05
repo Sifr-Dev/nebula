@@ -5,3 +5,10 @@ pub fn main() !void {
     _ = args.skip();
     const out = std.io.getStdOut().writer();
     if (args.next()) |a| {
+        if (std.mem.eql(u8, a, "--version")) {
+            try out.print("nebula 0.1.0-proto\n", .{});
+            return;
+        }
+    }
+    try out.print("nebula: prototype ready\n", .{});
+}
