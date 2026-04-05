@@ -9,8 +9,10 @@ A native terminal multiplexer and scriptable pane engine built on Phantom.
   <img alt="License: MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043">
 </p>
 
-> Framework dependency: Phantom (repository `Sifr-Dev/Phantom`), pinned at
-> `fca41d8`. The product name and repository slug are unchanged.
+> **Framework dependency:** Phantom (`Sifr-Dev/Phantom`), consumed as a
+> build-time package pinned in `build.zig.zon` at commit `cfc3684`
+> (Phantom 0.2.0). The framework modules are compiled into the binary; nothing
+> installs, links or spawns Phantom at runtime. The product name and repository slug are unchanged.
 
 ## What it is
 
@@ -49,11 +51,10 @@ repository while preserving the version-1 wire contract.
 ## Quick start
 
 ```sh
-git clone https://github.com/Sifr-Dev/Phantom.git Cipher
 git clone https://github.com/Sifr-Dev/nebula.git nebula
 cd nebula
-zig build -Dcipher-root=../Cipher
-zig build dist -Dcipher-root=../Cipher -Doptimize=ReleaseSafe
+zig build                       # fetches Phantom from the pin in build.zig.zon
+zig build dist -Doptimize=ReleaseSafe
 
 ./zig-out/bin/nebula serve --socket /tmp/nebula.sock &
 ./zig-out/bin/nebula spawn -- /bin/sh
@@ -63,18 +64,52 @@ zig build dist -Dcipher-root=../Cipher -Doptimize=ReleaseSafe
 ```
 
 Requirements: Zig 0.17.1, a Unix-like system with PTYs. The tests need no
-display, compositor or GPU.
+display, compositor or GPU. No Phantom checkout or installation is needed:
+`zig build` fetches the pinned package.
+
+## Phantom dependency
+
+Phantom is a build-time Zig package, not a sibling checkout and not a runtime.
+`build.zig.zon` pins the released tarball:
+
+```zig
+.phantom = .{
+    .url = "https://github.com/Sifr-Dev/Phantom/archive/cfc3684d99c967220ff4cf9d0cdb9874833bc878.tar.gz",
+    .hash = "phantom-0.2.0-MNCQvL0SEQC4TRxD0xep3cPDqch8lXQxxq7cygW6dH9G",
+},
+```
+
+and `build.zig` consumes it through the package graph:
+
+```zig
+const phantom = b.dependency("phantom", .{ .target = target, .optimize = optimize });
+const term = phantom.module("phantom-term"); // also: "phantom", "phantom-audio"
+```
+
+Nebula imports `phantom-term` for the `term.server` pane engine. The module is
+compiled into `nebula`; `ldd` shows only libc, libm and the ELF loader
+(`zig build standalone` enforces this).
+
+For local development against an unpacked Phantom checkout, override the
+dependency temporarily — do not commit it:
+
+```sh
+zig fetch --save=phantom ../Phantom
+zig build && zig build test
+git checkout build.zig.zon      # restore the pinned release dependency
+```
 
 ## Verification
 
 Run on this host (Ryzen 7 7435HS, RTX 4060 Laptop, Linux, Zig 0.17.1):
 
 ```sh
-zig build -Dcipher-root=../../repositories/Cipher
-zig build test -Dcipher-root=../../repositories/Cipher --summary all
-zig build test-e2e -Dcipher-root=../../repositories/Cipher --summary all
-zig build test-lifecycle -Dcipher-root=../../repositories/Cipher --summary all
-zig build -Dcipher-root=../../repositories/Cipher -Doptimize=ReleaseSafe
+zig build
+zig build test --summary all
+zig build test-e2e --summary all
+zig build test-lifecycle --summary all
+zig build -Doptimize=ReleaseSafe
+zig build standalone            # ldd/NEEDED proof: system libraries only
 ```
 
 Observed: all commands exit 0. Test totals: **37 tests passed** —
@@ -119,8 +154,8 @@ take the lifetime lock, `2` generic usage error.
   moved into this repository.
 - `src/main.zig` retains the legacy `rex` entrypoint internally while producing a
   `nebula` executable; the CLI is not yet declared a fully stable product surface.
-- The protocol identity still uses `cipher-rex` and `CIPHER_REX_SOCK` for wire
-  compatibility; changing those needs a versioned migration.
+- The wire identity is `phantom-rex` and `PHANTOM_REX_SOCK`; clients built
+  against the previous identity need a versioned migration.
 - No Windows or remote-TCP transport; Unix sockets and local PTYs only.
 - No automated pane-content rendering test (the engine is text/capture oriented).
 
