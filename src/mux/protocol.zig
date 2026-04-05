@@ -19,29 +19,29 @@
 //! Nothing here spawns processes or opens sockets: it is pure request/reply
 //! logic, so it is unit-testable without a display, a GPU, or a live server.
 const std = @import("std");
-const term = @import("term");
+const term = @import("phantom-term");
 const json = term.json;
 
 /// Protocol version the engine reports in its `hello` reply.
 pub const version: u32 = 1;
 
 /// Engine identity reported by `hello`; the CLI is named `rex` today.
-pub const server_name = "cipher-rex";
+pub const server_name = "phantom-rex";
 
 /// Environment variable that overrides the control socket path.
-pub const socket_env = "CIPHER_REX_SOCK";
+pub const socket_env = "PHANTOM_REX_SOCK";
 
 /// Socket file name used inside `$XDG_RUNTIME_DIR`.
-pub const socket_basename = "cipher-rex.sock";
+pub const socket_basename = "phantom-rex.sock";
 
 /// Last-resort path when neither the env override nor `$XDG_RUNTIME_DIR`
 /// is set. Kept exactly as the two apps had it so this module is a
 /// behaviour-preserving extraction.
-pub const fallback_socket = "/run/user/1000/cipher-rex.sock";
+pub const fallback_socket = "/run/user/1000/phantom-rex.sock";
 
 /// Resolve the control socket path from already-read environment values.
 ///
-/// Precedence (unchanged from both apps): `CIPHER_REX_SOCK`, then
+/// Precedence (unchanged from both apps): `PHANTOM_REX_SOCK`, then
 /// `$XDG_RUNTIME_DIR/<socket_basename>`, then [`fallback_socket`].
 /// Returns an empty slice when `buf` is too small for the runtime-dir form;
 /// callers then fall back to [`fallback_socket`], which is what the previous
@@ -282,7 +282,7 @@ test "socket path precedence: env override wins" {
 test "socket path falls back to XDG_RUNTIME_DIR" {
     var buf: [256]u8 = undefined;
     const got = socketPath(null, "/run/user/1000", &buf);
-    try testing.expectEqualStrings("/run/user/1000/cipher-rex.sock", got);
+    try testing.expectEqualStrings("/run/user/1000/phantom-rex.sock", got);
 }
 
 test "socket path ignores empty values and uses the documented fallback" {
