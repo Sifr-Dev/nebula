@@ -1,10 +1,16 @@
 {
-  "name": "nebula",
-  "description": "Multiplexer engine: spawn/split/capture sessions over a unix socket",
+  "name": "Nebula",
+  "displayName": "Nebula",
+  "description": "Native terminal multiplexer and scriptable pane engine over a private Unix socket",
+  "summary": "Owns PTYs and serves a versioned JSON-lines control protocol for spawn, split, run, capture, resize, attach and close.",
   "stack": [
     "zig"
   ],
   "status": "active",
   "primary_language": "Zig",
-  "cipher_version": "pinned via -Dcipher-root"
+  "cipher_version": "pinned via -Dcipher-root",
+  "framework": "Phantom",
+  "framework_repository": "https://github.com/Sifr-Dev/Phantom",
+  "license": "MIT",
+  "test_count": 37
 }

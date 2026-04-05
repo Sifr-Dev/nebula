@@ -1,39 +1,107 @@
 # Nebula
 
-Nebula is a native terminal multiplexer built with Cipher. It owns PTYs, serves a JSON-lines control protocol over a private Unix socket, and supports pane creation, splitting, execution, capture, resizing, attachment, and closing.
+A native terminal multiplexer and scriptable pane engine built on Phantom.
 
-**Pinned Cipher:** `fca41d8` (CI checks out this exact commit).
+<p>
+  <a href="https://github.com/Sifr-Dev/nebula/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sifr-Dev/nebula/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Zig 0.17.1" src="https://img.shields.io/badge/ZIG-0.17.1-ffb86b?logo=zig&logoColor=white">
+  <img alt="Tests: 37 passing" src="https://img.shields.io/badge/TESTS-37_PASSING-39c5cf">
+  <img alt="License: MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043">
+</p>
 
-The CLI also exposes `hello` for the protocol handshake and `detach` for cleanly ending a client attachment session. These use the existing version-1 wire contract; the legacy `cipher-rex` identity remains unchanged.
+> Framework dependency: Phantom (repository `Sifr-Dev/Phantom`), pinned at
+> `fca41d8`. The product name and repository slug are unchanged.
 
-**Nebula is the product name.** Rex is an external competitor to evaluate, not a SIFR project or internal codename. The current implementation retains `cipher-rex` in its legacy protocol identity and `CIPHER_REX_SOCK` for compatibility; changing those requires a versioned migration, not a text replacement.
+## What it is
 
-## Requirements
+Nebula owns PTYs, serves a JSON-lines control protocol over a private Unix
+socket, and supports pane creation, splitting, execution, capture, resizing,
+attachment and closing. It is a separate product from Janus: Janus is the
+GPU-native terminal that keeps panes in-process; Nebula is the engine you can
+drive from scripts and other clients.
 
-- Zig 0.17.1 and a Cipher checkout at `../Cipher`, or pass `-Dcipher-root=/path/to/Cipher`.
-- A Unix-like system with PTYs. The multiplexer tests do not require a display, compositor, or GPU.
+The current server implementation is Phantom's `term.server` module, compiled into
+the `nebula` executable. A future product decision may move that code into this
+repository while preserving the version-1 wire contract.
 
-## Build and test
+## Current capabilities
+
+- **Versioned JSON-lines protocol** — `src/mux/protocol.zig`; request encoding and
+  reply parsing covered by `nebula-protocol-tests` (17 tests) in `zig build test`.
+- **Pane engine over a Unix socket** — spawn, split, send, run/wait, capture,
+  resize, list, close and attach; `tests/e2e_test.zig` starts the real binary and
+  drives all of them (`MUX_E2E_SPAWN_OK`, `MUX_E2E_CAPTURE_OK`,
+  `MUX_E2E_ATTACH_STREAM_OK`).
+- **Safe socket lifecycle** — `src/lifecycle/socket.zig` refuses a live listener,
+  reclaims a dead socket, refuses regular files/directories/symlinks/FIFOs, and
+  holds an advisory `flock` so two engines cannot race. `nebula-socket-lifecycle-tests`
+  (9 tests) plus `tests/lifecycle_test.zig` (6 tests) cover refusal, reclaim and
+  clean restart over real sockets.
+- **CLI** — `src/main.zig`: `serve`, `ls`, `spawn`, `split`, `send`, `capture`,
+  `run`, `resize`, `close`, `attach`, `hello`, `detach`; `tests/cli_test.zig`
+  (4 tests) drives the built executable.
+- **Standalone binary** — `zig build dist` installs `zig-out/bin/nebula` with
+  the framework compiled in; no separate Phantom runtime is required.
+- **Graceful shutdown** — `SIGTERM`, `SIGINT` and `SIGHUP` kill panes, close
+  clients, and unlink the socket so a stopped engine never leaves a live-looking
+  path (`tests/lifecycle_test.zig`).
+
+## Quick start
 
 ```sh
-zig build -Dcipher-root=/path/to/Cipher
-zig build test -Dcipher-root=/path/to/Cipher
-zig build test-e2e -Dcipher-root=/path/to/Cipher
-zig build test-lifecycle -Dcipher-root=/path/to/Cipher
-zig build dist -Dcipher-root=/path/to/Cipher -Doptimize=ReleaseSafe
+git clone https://github.com/Sifr-Dev/Phantom.git Cipher
+git clone https://github.com/Sifr-Dev/nebula.git nebula
+cd nebula
+zig build -Dcipher-root=../Cipher
+zig build dist -Dcipher-root=../Cipher -Doptimize=ReleaseSafe
+
+./zig-out/bin/nebula serve --socket /tmp/nebula.sock &
+./zig-out/bin/nebula spawn -- /bin/sh
+./zig-out/bin/nebula ls
+./zig-out/bin/nebula capture 1
+./zig-out/bin/nebula close 1
 ```
 
-`zig build dist` installs the actual compiled `nebula` executable at
-`zig-out/bin/nebula`. It is a standalone application binary with the framework
-code compiled in; no separately installed Cipher runtime is needed. A Unix-like
-system with PTYs is required for the engine and CLI. The multiplexer tests do
-not require a display, compositor, or GPU.
+Requirements: Zig 0.17.1, a Unix-like system with PTYs. The tests need no
+display, compositor or GPU.
 
-The protocol tests cover request encoding and reply parsing. The end-to-end tests start the actual engine and exercise spawn, run/wait, capture, resize, split, list, and close over a real socket.
+## Verification
+
+Run on this host (Ryzen 7 7435HS, RTX 4060 Laptop, Linux, Zig 0.17.1):
+
+```sh
+zig build -Dcipher-root=../../repositories/Cipher
+zig build test -Dcipher-root=../../repositories/Cipher --summary all
+zig build test-e2e -Dcipher-root=../../repositories/Cipher --summary all
+zig build test-lifecycle -Dcipher-root=../../repositories/Cipher --summary all
+zig build -Dcipher-root=../../repositories/Cipher -Doptimize=ReleaseSafe
+```
+
+Observed: all commands exit 0. Test totals: **37 tests passed** —
+protocol 17, socket lifecycle unit 9, CLI 4, real-engine e2e 1, real socket
+lifecycle e2e 6. The e2e suite starts the actual compiled binary and a real
+Unix socket.
+
+## Architecture
+
+```
+src/main.zig              CLI: serve, ls, spawn, split, send, capture, run, resize,
+                          close, attach, hello, detach; auto-spawns the server
+src/mux/protocol.zig      version-1 request/reply encoding and parsing
+src/lifecycle/socket.zig  socket path classification, flock, refusal/reclaim rules
+tests/cli_test.zig        drives the built executable
+tests/e2e_test.zig        real engine over a real socket
+tests/lifecycle_test.zig  refusal, reclaim, SIGTERM shutdown and restart
+```
+
+The pane server itself is `term.server` from the Phantom framework; the CLI and
+wire contract are this repository's code.
 
 ## Control-socket lifecycle
 
-The engine owns one Unix socket, and that socket is a control surface: anything that can connect to it can drive panes. `serve` therefore makes an explicit start-up decision instead of blindly unlinking whatever is at the configured path (`src/lifecycle/socket.zig`).
+The socket is a control surface: anything that can connect to it can drive panes.
+`serve` therefore makes an explicit start-up decision instead of unlinking
+whatever is at the configured path.
 
 | What is at the path | What `serve` does |
 | --- | --- |
@@ -42,14 +110,28 @@ The engine owns one Unix socket, and that socket is a control surface: anything 
 | A socket with a live listener | **Refuses**; a running engine is never hijacked. |
 | A regular file, directory, symlink, FIFO or device | **Refuses**; never deletes a path it did not create. |
 
-Exit codes are distinct so a supervisor can act on them: `3` unsafe socket path, `4` address already in use, `5` could not take the lifetime lock. `2` remains the generic usage error.
+Exit codes: `3` unsafe socket path, `4` address already in use, `5` could not
+take the lifetime lock, `2` generic usage error.
 
-A second engine is also stopped by an advisory `flock` on `<socket>.lock`, held for the whole serving lifetime, which closes the race between two engines that inspect the path at the same instant. `flock` belongs to the open file description, so the lock dies with the process even after `SIGKILL` — there is no stale-lock cleanup problem, and the lock file is removed on clean shutdown.
+## Limitations
 
-`SIGTERM`, `SIGINT` and `SIGHUP` shut the engine down gracefully: panes are killed, clients are closed, and the listening socket is closed **and unlinked**, so a stopped engine never leaves behind a path that looks live. A socket left by `SIGKILL` is reclaimed by the next `serve`.
+- The server implementation comes from Phantom's `term.server`; it has not yet been
+  moved into this repository.
+- `src/main.zig` retains the legacy `rex` entrypoint internally while producing a
+  `nebula` executable; the CLI is not yet declared a fully stable product surface.
+- The protocol identity still uses `cipher-rex` and `CIPHER_REX_SOCK` for wire
+  compatibility; changing those needs a versioned migration.
+- No Windows or remote-TCP transport; Unix sockets and local PTYs only.
+- No automated pane-content rendering test (the engine is text/capture oriented).
 
-## Current boundary
+## Roadmap (NOT IMPLEMENTED)
 
-This is an independently maintained application repository with its own CI and release lifecycle. It is not a claim that every terminal user workflow is complete. The server implementation currently comes from Cipher's `term.server` module; a future product decision may move it into Nebula while preserving the tested protocol contract.
+- Move the pane server implementation from Phantom into Nebula behind the same
+  protocol contract.
+- A versioned CLI/identity migration from the legacy `rex` names.
+- A stable, documented protocol version and client library.
+- Remote transport and session persistence.
 
-The CLI implementation in `src/main.zig` uses the legacy `rex` entrypoint internally but produces a `nebula` executable. A deliberate CLI compatibility and migration pass is still required before describing every command as stable Nebula product behavior. `hello` and `detach` are covered by the same real-engine end-to-end test as pane lifecycle operations.
+## License
+
+MIT — see `LICENSE`.

@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          repository: Sifr-Dev/Cipher
+          repository: Sifr-Dev/Phantom
           path: Cipher
           ref: fca41d818bc495b22df4149f6a4c1a39b2a1a3c9
       - name: Install Zig 0.17.1
