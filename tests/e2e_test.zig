@@ -117,7 +117,7 @@ test "mux engine: spawn, run, capture, resize, split, close over a private socke
     var dir_buf: [64]u8 = undefined;
     const dir = try std.fmt.bufPrint(
         &dir_buf,
-        "/tmp/cipherdesk-mux-e2e-{d}-{d}",
+        "/tmp/phantom-mux-e2e-{d}-{d}",
         .{ std.os.linux.getpid(), @as(u64, @intCast(@mod(nowNs(), 1_000_000))) },
     );
     var path_buf: [128]u8 = @splat(0);
@@ -160,7 +160,7 @@ test "mux engine: spawn, run, capture, resize, split, close over a private socke
         defer reply.deinit();
         try testing.expect(reply.ok());
         try testing.expectEqual(@as(f64, 1), reply.value.get("version").?.numOf().?);
-        try testing.expectEqualStrings("cipher-rex", reply.value.get("server").?.strOf().?);
+        try testing.expectEqualStrings("phantom-rex", reply.value.get("server").?.strOf().?);
         std.debug.print("MUX_E2E_HELLO_OK\n", .{});
     }
 
