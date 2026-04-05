@@ -1,4 +1,4 @@
-//! rex — scriptable CLI for the cipher-rex multiplexer server.
+//! rex — scriptable CLI for the phantom-rex multiplexer server.
 //!
 //!   rex serve [--socket PATH]                  run the server (foreground)
 //!   rex ls                                      list panes (JSON)
@@ -13,7 +13,7 @@
 //!
 //! If the socket does not exist, the server is auto-spawned (fork+exec self).
 const std = @import("std");
-const term = @import("term");
+const term = @import("phantom-term");
 const mux = @import("mux");
 const socket_lifecycle = @import("socket_lifecycle");
 const json = term.json;
@@ -201,8 +201,8 @@ fn usage() void {
         \\  nebula close <pane>
         \\  nebula attach <pane>
         \\
-        \\The legacy cipher-rex protocol and CIPHER_REX_SOCK are preserved for
-        \\compatibility. Nebula is the product name; Rex is an external competitor.
+        \\The wire identity is phantom-rex and PHANTOM_REX_SOCK overrides the
+        \\control socket path. Nebula is the product name.
         \\
     ;
     _ = std.c.write(1, msg.ptr, msg.len);
