@@ -1,5 +1,9 @@
 # Nebula
 
+<img src="assets/negative-mark.svg" alt="Negative" width="64" height="64">
+
+**English** | [العربية](README.ar.md)
+
 A native terminal multiplexer and scriptable pane engine built on Phantom.
 
 <p>
