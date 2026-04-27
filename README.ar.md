@@ -20,7 +20,7 @@
 > الإطار في الملف التنفيذي؛ لا شيء يثبّت Phantom أو يربطه أو يشغّله وقت التشغيل.
 > اسم المنتج ومعرّف المستودع لم يتغيّرا.
 
-## ما هو
+## ما هو Nebula
 
 Nebula يملك PTYs، ويخدم بروتوكول تحكّم JSON-lines عبر مقبس Unix خاص، ويدعم إنشاء
 اللوحات وتقسيمها وتنفيذها والتقاطها وتغيير حجمها وربطها وإغلاقها. وهو منتج منفصل
@@ -33,24 +33,24 @@ Nebula يملك PTYs، ويخدم بروتوكول تحكّم JSON-lines عبر 
 
 ## القدرات الحالية
 
-- **بروتوكول JSON-lines مُصدَّر بإصدار** — `src/mux/protocol.zig`؛ ترميز الطلبات
+- **بروتوكول JSON-lines مُصدَّر بإصدار**: `src/mux/protocol.zig`؛ ترميز الطلبات
   وتحليل الردود مغطّى بـ `nebula-protocol-tests` (17 اختبارًا) داخل
   `zig build test`.
-- **محرّك لوحات فوق مقبس Unix** — تشغيل، تقسيم، إرسال، تشغيل/انتظار، التقاط،
+- **محرّك لوحات فوق مقبس Unix**: تشغيل، تقسيم، إرسال، تشغيل/انتظار، التقاط،
   تغيير الحجم، سرد، إغلاق، وربط؛ `tests/e2e_test.zig` يُشغّل الملف التنفيذي
   الحقيقي ويقودها كلها (`MUX_E2E_SPAWN_OK`، `MUX_E2E_CAPTURE_OK`،
   `MUX_E2E_ATTACH_STREAM_OK`).
-- **دورة حياة مقبس آمنة** — `src/lifecycle/socket.zig` يرفض مستمعًا حيًّا، ويستعيد
+- **دورة حياة مقبس آمنة**: `src/lifecycle/socket.zig` يرفض مستمعًا حيًّا، ويستعيد
   مقبسًا ميتًا، ويرفض الملفات العادية والمجلدات والروابط الرمزية وFIFOs، ويحمل
   `flock` استشاريًا حتى لا يتسابق محرّكان.
   `nebula-socket-lifecycle-tests` (9 اختبارات) مع `tests/lifecycle_test.zig`
   (6 اختبارات) يغطّيان الرفض والاستعادة وإعادة التشغيل النظيفة فوق مقابس حقيقية.
-- **واجهة سطر الأوامر** — `src/main.zig`: `serve`، `ls`، `spawn`، `split`،
+- **واجهة سطر الأوامر**: `src/main.zig`: `serve`، `ls`، `spawn`، `split`،
   `send`، `capture`، `run`، `resize`، `close`، `attach`، `hello`، `detach`؛
   و`tests/cli_test.zig` (4 اختبارات) يقود الملف التنفيذي المبني.
-- **ملف تنفيذي مستقل** — `zig build dist` يثبّت `zig-out/bin/nebula` مع الإطار
+- **ملف تنفيذي مستقل**: `zig build dist` يثبّت `zig-out/bin/nebula` مع الإطار
   مُدمجًا؛ لا حاجة إلى وقت تشغيل Phantom منفصل.
-- **إيقاف رشيق** — `SIGTERM` و`SIGINT` و`SIGHUP` تقتل اللوحات، وتغلق العملاء،
+- **إيقاف رشيق**: `SIGTERM` و`SIGINT` و`SIGHUP` تقتل اللوحات، وتغلق العملاء،
   وتزيل ربط المقبس حتى لا يترك محرّك متوقف مسارًا يبدو حيًّا
   (`tests/lifecycle_test.zig`).
 
@@ -59,7 +59,7 @@ Nebula يملك PTYs، ويخدم بروتوكول تحكّم JSON-lines عبر 
 ```sh
 git clone https://github.com/Sifr-Dev/nebula.git nebula
 cd nebula
-zig build                       # fetches Phantom from the pin in build.zig.zon
+zig build                       # يجلب Phantom من الالتزام المثبَّت في build.zig.zon
 zig build dist -Doptimize=ReleaseSafe
 
 ./zig-out/bin/nebula serve --socket /tmp/nebula.sock &
@@ -93,25 +93,25 @@ Phantom حزمة Zig لوقت البناء، لا نسخة شقيقة ولا و�
 
 ```zig
 const phantom = b.dependency("phantom", .{ .target = target, .optimize = optimize });
-const term = phantom.module("phantom-term"); // also: "phantom", "phantom-audio"
+const term = phantom.module("phantom-term"); // وكذلك: "phantom", "phantom-audio"
 ```
 
 يستورد Nebula وحدة `phantom-term` لمحرّك اللوحات `term.server`. تُدمج الوحدة في
 `nebula`؛ ويُظهر `ldd` libc وlibm ومحمّل ELF فقط (`zig build standalone` يفرض
 ذلك).
 
-للتطوير المحلي مقابل نسخة Phantom غير المُحزَّمة، تجاوز الاعتمادية مؤقتًا — ولا
-تُثبّته في المستودع:
+للتطوير المحلي مقابل نسخة Phantom غير المُحزَّمة، تجاوز الاعتمادية مؤقتًا، ولا
+تُثبّتها في المستودع:
 
 ```sh
 zig fetch --save=phantom ../Phantom
 zig build && zig build test
-git checkout build.zig.zon      # restore the pinned release dependency
+git checkout build.zig.zon      # استعادة الاعتمادية المثبَّتة
 ```
 
 ## التحقق
 
-شُغِّل على هذا الجهاز (Ryzen 7 7435HS، RTX 4060 Laptop، Linux، Zig 0.17.1):
+شُغِّل على العتاد التالي (Ryzen 7 7435HS، RTX 4060 Laptop، Linux، Zig 0.17.1):
 
 ```sh
 zig build
@@ -119,24 +119,24 @@ zig build test --summary all
 zig build test-e2e --summary all
 zig build test-lifecycle --summary all
 zig build -Doptimize=ReleaseSafe
-zig build standalone            # ldd/NEEDED proof: system libraries only
+zig build standalone            # إثبات ldd/NEEDED: مكتبات النظام فقط
 ```
 
-المرصود: كل الأوامر تخرج بالرمز 0. إجمالي الاختبارات: **37 اختبارًا ناجحًا** —
-البروتوكول 17، دورة حياة المقبس الوحدوية 9، سطر الأوامر 4، المحرّك الحقيقي e2e 1،
-دورة حياة المقبس الحقيقية e2e 6. تُشغّل مجموعة e2e الملف التنفيذي المُصرَّف
+النتيجة: كل الأوامر تخرج بالرمز 0. إجمالي الاختبارات: **37 اختبارًا ناجحًا**:
+البروتوكول 17، ودورة حياة المقبس الوحدوية 9، وسطر الأوامر 4، والمحرّك الحقيقي e2e 1،
+ودورة حياة المقبس الحقيقية e2e 6. تُشغّل مجموعة e2e الملف التنفيذي المُصرَّف
 الفِعلي ومقبس Unix حقيقيًا.
 
 ## البنية
 
 ```text
-src/main.zig              CLI: serve, ls, spawn, split, send, capture, run, resize,
-                          close, attach, hello, detach; auto-spawns the server
-src/mux/protocol.zig      version-1 request/reply encoding and parsing
-src/lifecycle/socket.zig  socket path classification, flock, refusal/reclaim rules
-tests/cli_test.zig        drives the built executable
-tests/e2e_test.zig        real engine over a real socket
-tests/lifecycle_test.zig  refusal, reclaim, SIGTERM shutdown and restart
+src/main.zig              سطر الأوامر: serve, ls, spawn, split, send, capture, run, resize,
+                          close, attach, hello, detach؛ ويشغّل الخادم تلقائيًا
+src/mux/protocol.zig      ترميز طلبات الإصدار 1 وردوده وتحليلها
+src/lifecycle/socket.zig  تصنيف مسار المقبس، وflock، وقواعد الرفض والاستعادة
+tests/cli_test.zig        يقود الملف التنفيذي المبني
+tests/e2e_test.zig        محرّك حقيقي فوق مقبس حقيقي
+tests/lifecycle_test.zig  الرفض والاستعادة والإيقاف بـ SIGTERM وإعادة التشغيل
 ```
 
 خادم اللوحات نفسه هو `term.server` من إطار Phantom؛ أما واجهة سطر الأوامر وعقد
@@ -151,7 +151,7 @@ tests/lifecycle_test.zig  refusal, reclaim, SIGTERM shutdown and restart
 | --- | --- |
 | لا شيء | يربط ويخدم. |
 | مقبس بلا مستمع خلفه | يزيل ربط المقبس الميت، ثم يربط. |
-| مقبس بمستمع حيّ | **يرفض**؛ لا يُختطَف محرّك قيد التشغيل أبدًا. |
+| مقبس بمستمع حيّ | **يرفض**؛ لا يُنتزع التحكم من محرّك يعمل. |
 | ملف عادي، مجلد، رابط رمزي، FIFO أو جهاز | **يرفض**؛ لا يحذف مسارًا لم ينشئه. |
 
 رموز الخروج: `3` مسار مقبس غير آمن، `4` العنوان مستخدم بالفعل، `5` تعذّر أخذ قفل
@@ -176,7 +176,7 @@ tests/lifecycle_test.zig  refusal, reclaim, SIGTERM shutdown and restart
 
 ## الترخيص
 
-MIT — راجع `LICENSE`.
+MIT، راجع `LICENSE`.
 
 [النسخة الإنجليزية](README.md)
 
