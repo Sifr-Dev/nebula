@@ -4,7 +4,7 @@
 
 **مُضاعِف طرفيات أصلي ومحرّك لوحات قابل للبرمجة، مبني على Phantom.**
 
-<img src="assets/negative-mark.svg" alt="Negative" width="64" height="64">
+<img src="assets/mark.svg" alt="Sifr" width="64" height="64">
 
 [English](README.md) | **العربية**
 
