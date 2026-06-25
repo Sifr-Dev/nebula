@@ -4,7 +4,7 @@
 
 **English** | [العربية](README.ar.md)
 
-A native terminal multiplexer and scriptable pane engine built on Phantom.
+**A native terminal multiplexer and scriptable pane engine, built on Phantom.**
 
 <p>
   <a href="https://github.com/Sifr-Dev/nebula/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sifr-Dev/nebula/actions/workflows/ci.yml/badge.svg"></a>
@@ -13,68 +13,38 @@ A native terminal multiplexer and scriptable pane engine built on Phantom.
   <img alt="License: MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043">
 </p>
 
-> **Framework dependency:** Phantom (`Sifr-Dev/Phantom`), consumed as a
-> build-time package pinned in `build.zig.zon` at commit `cfc3684`
-> (Phantom 0.2.0). The framework modules are compiled into the binary; nothing
-> installs, links or spawns Phantom at runtime. The product name and repository slug are unchanged.
+## What Nebula is
 
-## What it is
+Nebula owns PTYs on a Linux host and serves them over a private Unix socket
+with a versioned JSON-lines protocol. It runs headless. A client can spawn a
+pane, split one from another, send bytes to it, run a command in it, capture
+its text, resize it, attach to its output stream and close it.
 
-Nebula owns PTYs, serves a JSON-lines control protocol over a private Unix
-socket, and supports pane creation, splitting, execution, capture, resizing,
-attachment and closing. It is a separate product from Janus: Janus is the
-GPU-native terminal that keeps panes in-process; Nebula is the engine you can
-drive from scripts and other clients.
+The engine keeps a VT parser, a cell grid and 10,000 lines of scrollback for
+each pane. It does not draw anything. Rendering, input, fonts and window
+management belong to the client on the other end of the socket.
 
-The current server implementation is Phantom's `term.server` module, compiled into
-the `nebula` executable. A future product decision may move that code into this
-repository while preserving the version-1 wire contract.
+## Who it is for
 
-## Current capabilities
+- People who need real terminals inside scripts, CI jobs, editors and agents,
+  and want them behind one small protocol instead of a screen-scraping layer.
+- Terminal authors who want pane lifetime and PTY ownership outside their UI
+  process.
+- Anyone debugging a program that behaves differently without a TTY.
 
-- **Versioned JSON-lines protocol** — `src/mux/protocol.zig`; request encoding and
-  reply parsing covered by `nebula-protocol-tests` (17 tests) in `zig build test`.
-- **Pane engine over a Unix socket** — spawn, split, send, run/wait, capture,
-  resize, list, close and attach; `tests/e2e_test.zig` starts the real binary and
-  drives all of them (`MUX_E2E_SPAWN_OK`, `MUX_E2E_CAPTURE_OK`,
-  `MUX_E2E_ATTACH_STREAM_OK`).
-- **Safe socket lifecycle** — `src/lifecycle/socket.zig` refuses a live listener,
-  reclaims a dead socket, refuses regular files/directories/symlinks/FIFOs, and
-  holds an advisory `flock` so two engines cannot race. `nebula-socket-lifecycle-tests`
-  (9 tests) plus `tests/lifecycle_test.zig` (6 tests) cover refusal, reclaim and
-  clean restart over real sockets.
-- **CLI** — `src/main.zig`: `serve`, `ls`, `spawn`, `split`, `send`, `capture`,
-  `run`, `resize`, `close`, `attach`, `hello`, `detach`; `tests/cli_test.zig`
-  (4 tests) drives the built executable.
-- **Standalone binary** — `zig build dist` installs `zig-out/bin/nebula` with
-  the framework compiled in; no separate Phantom runtime is required.
-- **Graceful shutdown** — `SIGTERM`, `SIGINT` and `SIGHUP` kill panes, close
-  clients, and unlink the socket so a stopped engine never leaves a live-looking
-  path (`tests/lifecycle_test.zig`).
+It is not a terminal you can sit in front of. For that, use Janus. Nebula is
+the engine behind the panes.
 
-## Quick start
+## Where the boundaries are
 
-```sh
-git clone https://github.com/Sifr-Dev/nebula.git nebula
-cd nebula
-zig build                       # fetches Phantom from the pin in build.zig.zon
-zig build dist -Doptimize=ReleaseSafe
+| Project | Owns | Does not own |
+| --- | --- | --- |
+| Phantom | The Zig framework: PTY, VT parser, grid, terminal server and JSON, plus the UI and GPU modules used by applications. | Nebula's product behaviour, control socket, CLI and releases. It is a build-time package, not a runtime. |
+| Janus | The GPU terminal: window, input, layout, fonts and rendering. | Pane lifetime and PTY ownership when it uses Nebula as its engine. |
+| Nebula | PTYs, pane lifetime, the control socket, the JSON-lines contract and the CLI. | Any pixel, key binding, window, GPU context or layout tree. |
 
-./zig-out/bin/nebula serve --socket /tmp/nebula.sock &
-./zig-out/bin/nebula spawn -- /bin/sh
-./zig-out/bin/nebula ls
-./zig-out/bin/nebula capture 1
-./zig-out/bin/nebula close 1
-```
-
-Requirements: Zig 0.17.1, a Unix-like system with PTYs. The tests need no
-display, compositor or GPU. No Phantom checkout or installation is needed:
-`zig build` fetches the pinned package.
-
-## Phantom dependency
-
-Phantom is a build-time Zig package, not a sibling checkout and not a runtime.
-`build.zig.zon` pins the released commit:
+Phantom is pinned in `build.zig.zon` at commit `cfc3684` (Phantom 0.2.0) and
+consumed as a build-time package:
 
 ```zig
 .phantom = .{
@@ -83,98 +53,169 @@ Phantom is a build-time Zig package, not a sibling checkout and not a runtime.
 },
 ```
 
-The `git+https` form is deliberate: a checkout puts `build.zig.zon` at the package
-root, whereas a GitHub `archive/<sha>.tar.gz` download wraps everything in a
-`Phantom-<sha>/` directory, which Zig treats as a package without a manifest.
+`build.zig` imports `phantom-term` from that package and compiles it into the
+`nebula` executable. Nothing installs, links or spawns Phantom at runtime.
+`ldd` on the binary shows the C runtime, libm, the ELF loader and the kernel
+vDSO.
 
-`build.zig` consumes the dependency through the package graph:
+The protocol in `src/mux/protocol.zig` is the contract between a terminal and
+the engine. Janus and Nebula speak the same request builders, so the two cannot
+drift into private dialects of one wire format. The engine's `hello` reply
+still names the wire as `phantom-rex` at version 1, and the environment override
+is still `PHANTOM_REX_SOCK`.
 
-```zig
-const phantom = b.dependency("phantom", .{ .target = target, .optimize = optimize });
-const term = phantom.module("phantom-term"); // also: "phantom", "phantom-audio"
-```
+## Build
 
-Nebula imports `phantom-term` for the `term.server` pane engine. The module is
-compiled into `nebula`; `ldd` shows only libc, libm and the ELF loader
-(`zig build standalone` enforces this).
-
-For local development against an unpacked Phantom checkout, override the
-dependency temporarily — do not commit it:
+Requirements: Zig 0.17.1, Linux with PTYs, git and `lsof`. There is no Phantom
+checkout, installation or service to prepare.
 
 ```sh
-zig fetch --save=phantom ../Phantom
-zig build && zig build test
-git checkout build.zig.zon      # restore the pinned release dependency
+git clone https://github.com/Sifr-Dev/nebula.git nebula
+cd nebula
+zig build
 ```
+
+That fetches the pinned Phantom package and writes `zig-out/bin/nebula`. For a
+ReleaseSafe binary:
+
+```sh
+zig build dist -Doptimize=ReleaseSafe
+```
+
+`zig build standalone` proves the installed binary has no framework library at
+runtime. It exits 0 only when `ldd`, `readelf -d` and the dynamic symbol table
+show system libraries and no Phantom object.
+
+## Quick start
+
+These commands were run on this host, in this order. `--socket` must follow the
+subcommand immediately.
+
+```sh
+./zig-out/bin/nebula serve --socket /tmp/nebula.sock &
+./zig-out/bin/nebula hello --socket /tmp/nebula.sock
+./zig-out/bin/nebula spawn --socket /tmp/nebula.sock -- /bin/sh
+./zig-out/bin/nebula run --socket /tmp/nebula.sock --wait 1 "printf 'nebula %s\n' ok"
+./zig-out/bin/nebula capture --socket /tmp/nebula.sock 1
+./zig-out/bin/nebula close --socket /tmp/nebula.sock 1
+```
+
+`hello` answers with the wire identity:
+
+```json
+{
+  "ok": true,
+  "server": "phantom-rex",
+  "version": 1
+}
+```
+
+`spawn` returns the pane id:
+
+```json
+{
+  "ok": true,
+  "id": 1
+}
+```
+
+`run --wait` prints the visible screen at quiescence, which includes the prompt,
+the command and its output. The shell in the pane is still alive, so
+`exit_code` is `-1`. The engine reports the pane process status only when the
+pane process itself exits.
+
+Stop the engine when you are done. This sends `SIGTERM`, which kills the panes,
+closes the clients, unlinks the socket and releases the lock:
+
+```sh
+kill -TERM "$(lsof -t /tmp/nebula.sock)"
+```
+
+Any client command can start the engine on its own. This is the shorter path
+when you do not need to watch the server:
+
+```sh
+export PHANTOM_REX_SOCK=/tmp/nebula-auto.sock
+./zig-out/bin/nebula spawn -- /bin/sh
+./zig-out/bin/nebula ls
+kill -TERM "$(lsof -t /tmp/nebula-auto.sock)"
+```
+
+Without `PHANTOM_REX_SOCK`, the socket lives at
+`$XDG_RUNTIME_DIR/phantom-rex.sock`. With neither variable set, the fallback is
+`/run/user/1000/phantom-rex.sock`, which assumes uid 1000.
+
+## Control surface
+
+Every request is one JSON object on one line and every reply is one JSON object
+on one line. The operations are `hello`, `ls`, `spawn`, `split`, `send`,
+`capture`, `run`, `resize`, `close`, `attach` and `detach`. Replies carry `ok`
+and, on failure, `error`. `attach` sends one attach event and then streams
+`output`, `exit` and `resize` events. `run --wait` holds its reply until the
+pane goes quiet or exits.
+
+The CLI is a reference client for that protocol, not a separate API. Anything
+that can open a Unix socket and write a line of JSON can drive the engine. The
+full request and reply fields are in
+[docs/architecture.md](docs/architecture.md).
 
 ## Verification
 
-Run on this host (Ryzen 7 7435HS, RTX 4060 Laptop, Linux, Zig 0.17.1):
-
 ```sh
-zig build
-zig build test --summary all
-zig build test-e2e --summary all
-zig build test-lifecycle --summary all
+zig build test --summary all            # 30 tests
+zig build test-e2e --summary all        # 1 test
+zig build test-lifecycle --summary all  # 6 tests
 zig build -Doptimize=ReleaseSafe
-zig build standalone            # ldd/NEEDED proof: system libraries only
+zig build standalone
 ```
 
-Observed: all commands exit 0. Test totals: **37 tests passed** —
-protocol 17, socket lifecycle unit 9, CLI 4, real-engine e2e 1, real socket
-lifecycle e2e 6. The e2e suite starts the actual compiled binary and a real
-Unix socket.
+I ran these on an AMD Ryzen 7 7435HS with an RTX 4060 Laptop, Linux 7.3.6-zen1
+and Zig 0.17.1. All commands exited 0. The totals are 17 protocol tests, 9
+socket lifecycle unit tests, 4 CLI tests, 1 real-engine e2e test and 6 real
+socket lifecycle tests, for **37 tests passed**.
 
-## Architecture
+The e2e suite starts the compiled binary on a real Unix socket and drives
+spawn, run, capture, resize, split, close and detach. The lifecycle suite
+covers a live-engine hijack refusal, preservation of a regular file named by
+`--socket`, clean `SIGTERM`, environment inheritance in auto-spawned panes,
+stale socket reclaim after `SIGKILL` and restart on the same path. The tests
+need no display, compositor or GPU.
 
-```
-src/main.zig              CLI: serve, ls, spawn, split, send, capture, run, resize,
-                          close, attach, hello, detach; auto-spawns the server
-src/mux/protocol.zig      version-1 request/reply encoding and parsing
-src/lifecycle/socket.zig  socket path classification, flock, refusal/reclaim rules
-tests/cli_test.zig        drives the built executable
-tests/e2e_test.zig        real engine over a real socket
-tests/lifecycle_test.zig  refusal, reclaim, SIGTERM shutdown and restart
-```
+The test inventory, the exact counts and the uncovered paths are in
+[docs/verification.md](docs/verification.md).
 
-The pane server itself is `term.server` from the Phantom framework; the CLI and
-wire contract are this repository's code.
+## What it does not do
 
-## Control-socket lifecycle
+- It does not open a window, create a GPU context, draw text or handle input.
+  Janus does that. Nebula returns text and raw terminal bytes.
+- It does not run on macOS, BSD or Windows. It uses Linux syscalls and local
+  PTYs.
+- It does not persist sessions. When the engine exits, its panes die and the
+  scrollback is gone. `detach` releases one client, not the session.
+- It does not lay panes out. There is no split tree, focus order, tabs or
+  workspace. `split` creates a pane at the source size and reports `split_of`.
+- It does not carry color or attributes in `capture`. The text copy is plain
+  text with trailing spaces removed.
+- It does not speak TCP, SSH or TLS. The socket is local and chmod `0600`, and
+  filesystem access is the only access control.
+- It does not ship through a package registry. Build it from source.
+- It does not use the product name on the wire. Clients must expect
+  `phantom-rex` and `PHANTOM_REX_SOCK` in version 1.
 
-The socket is a control surface: anything that can connect to it can drive panes.
-`serve` therefore makes an explicit start-up decision instead of unlinking
-whatever is at the configured path.
+The edge cases behind these statements, including memory per pane, resize
+behaviour and CLI argument rules, are in [docs/limits.md](docs/limits.md).
 
-| What is at the path | What `serve` does |
-| --- | --- |
-| Nothing | Binds and serves. |
-| A socket with no listener behind it | Unlinks the dead socket, then binds. |
-| A socket with a live listener | **Refuses**; a running engine is never hijacked. |
-| A regular file, directory, symlink, FIFO or device | **Refuses**; never deletes a path it did not create. |
+## Documentation
 
-Exit codes: `3` unsafe socket path, `4` address already in use, `5` could not
-take the lifetime lock, `2` generic usage error.
-
-## Limitations
-
-- The server implementation comes from Phantom's `term.server`; it has not yet been
-  moved into this repository.
-- `src/main.zig` retains the legacy `rex` entrypoint internally while producing a
-  `nebula` executable; the CLI is not yet declared a fully stable product surface.
-- The wire identity is `phantom-rex` and `PHANTOM_REX_SOCK`; clients built
-  against the previous identity need a versioned migration.
-- No Windows or remote-TCP transport; Unix sockets and local PTYs only.
-- No automated pane-content rendering test (the engine is text/capture oriented).
-
-## Roadmap (NOT IMPLEMENTED)
-
-- Move the pane server implementation from Phantom into Nebula behind the same
-  protocol contract.
-- A versioned CLI/identity migration from the legacy `rex` names.
-- A stable, documented protocol version and client library.
-- Remote transport and session persistence.
+- [docs/architecture.md](docs/architecture.md): process and session model, pane
+  model, layout, scripting surface, GPU path and the Phantom dependency.
+- [docs/verification.md](docs/verification.md): commands, test inventory and
+  what is not covered.
+- [docs/limits.md](docs/limits.md): platform, persistence, memory, protocol and
+  security limits.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT. See [LICENSE](LICENSE).
+
+Copyright (c) 2026 Mohamed Salahy.
