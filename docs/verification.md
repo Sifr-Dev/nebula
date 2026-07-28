@@ -165,7 +165,8 @@ These gaps are real. None of them is hidden behind a green suite.
 ## CI
 
 `.github/workflows/ci.yml` installs Zig 0.17.1 on `ubuntu-24.04` with a pinned
-SHA-256, then runs:
+SHA-256, then runs the build, the three test steps, the ReleaseSafe build and
+the standalone check:
 
 ```sh
 zig build
