@@ -59,10 +59,11 @@ consumed as a build-time package:
 vDSO.
 
 The protocol in `src/mux/protocol.zig` is the contract between a terminal and
-the engine. Janus and Nebula speak the same request builders, so the two cannot
-drift into private dialects of one wire format. The engine's `hello` reply
-still names the wire as `phantom-rex` at version 1, and the environment override
-is still `PHANTOM_REX_SOCK`.
+the engine. The CLI builds every request through that module, so the engine and
+its reference client speak one dialect. A terminal such as Janus sits on the
+other side: it owns the window and the rendering, and drives panes over this
+socket. The engine's `hello` reply still names the wire as `phantom-rex` at
+version 1, and the environment override is still `PHANTOM_REX_SOCK`.
 
 ## Build
 
