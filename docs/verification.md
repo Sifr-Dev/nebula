@@ -1,9 +1,8 @@
 # Verification
 
 This page records what runs, what it proves, and what no test reaches. All
-commands below were run on this host on 2025-10-06 with
-`TMPDIR=/home/sifr/.cache/nebula-tmp`, serialised through
-`/home/sifr/Workspaces/negative-build/bin/with-build-lock`.
+commands below were run on this host on 2025-10-06 with a project-local
+`TMPDIR`, under the host build lock.
 
 Host: AMD Ryzen 7 7435HS, 16 threads, NVIDIA RTX 4060 Laptop, Linux 7.3.6-zen1,
 glibc 2.44, Zig 0.17.1.
