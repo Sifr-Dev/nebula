@@ -153,7 +153,7 @@ on one line. The operations are `hello`, `ls`, `spawn`, `split`, `send`,
 `capture`, `run`, `resize`, `close`, `attach` and `detach`. Replies carry `ok`
 and, on failure, `error`. `attach` sends one attach event and then streams
 `output`, `exit` and `resize` events. `run --wait` holds its reply until the
-pane goes quiet or exits.
+pane goes quiet, the pane exits, or 15 seconds pass.
 
 The CLI is a reference client for that protocol, not a separate API. Anything
 that can open a Unix socket and write a line of JSON can drive the engine. The
