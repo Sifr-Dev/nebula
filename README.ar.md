@@ -82,7 +82,7 @@ ReleaseSafe:
 zig build dist -Doptimize=ReleaseSafe
 ```
 
-يتحقق `zig build standalone` من أن الملف التنفيذي المثبَّت لا يحمل مكتبة إطار
+يتحقق `zig build standalone` من أن الملف التنفيذي المبني لا يحمل مكتبة إطار
 وقت التشغيل. لا يخرج بالرمز 0 إلا إذا أظهرت `ldd` و`readelf -d` وجدول الرموز
 الديناميكية مكتبات النظام فقط، دون أي كائن من Phantom.
 
