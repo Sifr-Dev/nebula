@@ -222,7 +222,7 @@ engine's `main` reaches `phantom-term` only through `server`, `pty` and `json`.
 The module root of `phantom-term` also re-exports Phantom's runtime, input, UI,
 widgets, layout, text atlas and GPU text modules, so those declarations are in
 the module graph. No engine code path calls them. The standalone check enforces
-the runtime side of the boundary: the installed binary's `NEEDED` entries are
+the runtime side of the boundary: the built binary's `NEEDED` entries are
 `libc`, `libm` and the ELF loader, and no Phantom shared object appears in
 `ldd`, so the binary cannot be pulling a framework runtime in at start-up.
 
