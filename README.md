@@ -214,6 +214,8 @@ behaviour and CLI argument rules, are in [docs/limits.md](docs/limits.md).
   what is not covered.
 - [docs/limits.md](docs/limits.md): platform, persistence, memory, protocol and
   security limits.
+- [docs/ar/](docs/ar/): Arabic editions of the three documents, one page per
+  English page.
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/nebula/">Nebula</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 

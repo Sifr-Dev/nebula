@@ -1,4 +1,5 @@
 # Limits
+**English** | [العربية](ar/limits.md)
 
 Nebula does one job: own PTYs and expose them over a local socket. These are the
 boundaries of that job as the code stands.
