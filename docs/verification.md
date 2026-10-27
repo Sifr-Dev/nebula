@@ -1,4 +1,5 @@
 # Verification
+**English** | [العربية](ar/verification.md)
 
 This page records what runs, what it proves, and what no test reaches. All
 commands below were run on this host on 2025-10-06 with a project-local
