@@ -1,4 +1,5 @@
 # Architecture
+
 **English** | [العربية](ar/architecture.md)
 
 Nebula is one engine process, one Unix socket and a flat set of panes. A
