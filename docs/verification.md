@@ -180,3 +180,4 @@ zig build standalone
 
 The workflow triggers on pushes to `main` and on pull requests. It reads
 contents only and publishes nothing.
+
