@@ -196,7 +196,7 @@ test "auto-spawned panes inherit the caller's shell environment" {
     try env.put("PATH", "/usr/bin:/bin");
     try env.put("HOME", "/tmp/nebula-environment-home");
     try env.put("NEBULA_TEST_SENTINEL", "preserved");
-    try env.put("CIPHER_REX_SOCK", sock);
+    try env.put("PHANTOM_REX_SOCK", sock);
 
     const spawned = try std.process.run(testing.allocator, io, .{
         .argv = &.{ build_options.nebula_exe, "spawn", "--", "/bin/sh" },
@@ -263,7 +263,7 @@ test "a stale socket left by SIGKILL is reclaimed by the next serve" {
     defer testing.allocator.free(res.stderr);
     try testing.expectEqual(.exited, std.meta.activeTag(res.term));
     try testing.expectEqual(@as(u8, 0), res.term.exited);
-    try testing.expect(std.mem.indexOf(u8, res.stdout, "cipher-rex") != null);
+    try testing.expect(std.mem.indexOf(u8, res.stdout, "phantom-rex") != null);
     try testing.expect(std.mem.indexOf(u8, res.stdout, "\"version\": 1") != null);
 
     std.debug.print("NEBULA_LIFECYCLE_STALE_RECLAIMED\n", .{});
