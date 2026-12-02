@@ -83,7 +83,7 @@ ReleaseSafe binary:
 zig build dist -Doptimize=ReleaseSafe
 ```
 
-`zig build standalone` proves the installed binary has no framework library at
+`zig build standalone` proves the built binary has no framework library at
 runtime. It exits 0 only when `ldd`, `readelf -d` and the dynamic symbol table
 show system libraries and no Phantom object.
 
