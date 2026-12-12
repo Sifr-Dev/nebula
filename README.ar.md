@@ -44,13 +44,13 @@ Nebula ليس طرفية تجلس أمامها؛ لتلك الغاية استخ�
 | Janus | طرفية GPU: النافذة، والإدخال، والتخطيط، والخطوط، والرسم. | عمر اللوحات وملكية PTY حين يستخدم Nebula محرّكًا. |
 | Nebula | PTYs، وعمر اللوحات، ومقبس التحكّم، وعقد JSON، وسطر الأوامر. | أي بكسل أو اختصار مفاتيح أو نافذة أو سياق GPU أو شجرة تخطيط. |
 
-يُثبَّت Phantom في `build.zig.zon` عند الالتزام `cfc3684` (Phantom 0.2.0)
+يُثبَّت Phantom في `build.zig.zon` عند الالتزام `b4aed7a` (Phantom 0.2.0)
 ويُستهلك كحزمة وقت بناء:
 
 ```zig
 .phantom = .{
-    .url = "git+https://github.com/Sifr-Dev/Phantom#cfc3684d99c967220ff4cf9d0cdb9874833bc878",
-    .hash = "phantom-0.2.0-MNCQvL0SEQC4TRxD0xep3cPDqch8lXQxxq7cygW6dH9G",
+    .url = "git+https://github.com/Sifr-Dev/Phantom#b4aed7ab9b54636d9949161b4ebf282c683f3b56",
+    .hash = "phantom-0.2.0-MNCQvL0SEQD9v8JILz5IWac64DtM1yqI8VutznzQlhLZ",
 },
 ```
 

@@ -43,13 +43,13 @@ the engine behind the panes.
 | Janus | The GPU terminal: window, input, layout, fonts and rendering. | Pane lifetime and PTY ownership when it uses Nebula as its engine. |
 | Nebula | PTYs, pane lifetime, the control socket, the JSON-lines contract and the CLI. | Any pixel, key binding, window, GPU context or layout tree. |
 
-Phantom is pinned in `build.zig.zon` at commit `cfc3684` (Phantom 0.2.0) and
+Phantom is pinned in `build.zig.zon` at commit `b4aed7a` (Phantom 0.2.0) and
 consumed as a build-time package:
 
 ```zig
 .phantom = .{
-    .url = "git+https://github.com/Sifr-Dev/Phantom#cfc3684d99c967220ff4cf9d0cdb9874833bc878",
-    .hash = "phantom-0.2.0-MNCQvL0SEQC4TRxD0xep3cPDqch8lXQxxq7cygW6dH9G",
+    .url = "git+https://github.com/Sifr-Dev/Phantom#b4aed7ab9b54636d9949161b4ebf282c683f3b56",
+    .hash = "phantom-0.2.0-MNCQvL0SEQD9v8JILz5IWac64DtM1yqI8VutznzQlhLZ",
 },
 ```
 
