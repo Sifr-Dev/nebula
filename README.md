@@ -185,34 +185,12 @@ need no display, compositor or GPU.
 The test inventory, the exact counts and the uncovered paths are in
 [docs/verification.md](docs/verification.md).
 
-## What it does not do
-
-- It does not open a window, create a GPU context, draw text or handle input.
-  Janus does that. Nebula returns text and raw terminal bytes.
-- It does not run on macOS, BSD or Windows. It uses Linux syscalls and local
-  PTYs.
-- It does not persist sessions. When the engine exits, its panes die and the
-  scrollback is gone. `detach` releases one client, not the session.
-- It does not lay panes out. There is no split tree, focus order, tabs or
-  workspace. `split` creates a pane at the source size and reports `split_of`.
-- It does not carry color or attributes in `capture`. The text copy is plain
-  text with trailing spaces removed.
-- It does not speak TCP, SSH or TLS. The socket is local and chmod `0600`, and
-  filesystem access is the only access control.
-- It does not ship through a package registry. Build it from source.
-- It does not use the product name on the wire. Clients must expect
-  `phantom-rex` and `PHANTOM_REX_SOCK` in version 1.
-
-The edge cases behind these statements, including memory per pane, resize
-behaviour and CLI argument rules, are in [docs/limits.md](docs/limits.md).
-
 ## Documentation
 
 - [docs/architecture.md](docs/architecture.md): process and session model, pane
   model, layout, scripting surface, GPU path and the Phantom dependency.
 - [docs/verification.md](docs/verification.md): commands, test inventory and
   what is not covered.
-- [docs/limits.md](docs/limits.md): platform, persistence, memory, protocol and
   security limits.
 - [docs/ar/](docs/ar/): Arabic editions of the three documents, one page per
   English page.
