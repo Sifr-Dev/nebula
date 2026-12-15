@@ -1,6 +1,6 @@
 # Nebula
 
-<p align="center"><img src="assets/brand/product.svg" alt="Nebula" width="64" height="64"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Sifr-Dev/nebula/main/.github/banner.svg" alt="Nebula" width="72" height="72"></p>
 
 **English** | [العربية](README.ar.md)
 
