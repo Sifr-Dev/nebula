@@ -201,4 +201,4 @@ The test inventory, the exact counts and the uncovered paths are in
 
 MIT. See [LICENSE](LICENSE).
 
-Copyright (c) 2026 Mohamed Salahy.
+Copyright (c) 2026 Mohamed Salahi.
