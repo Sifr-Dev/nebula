@@ -48,9 +48,9 @@ pub const Kind = enum {
     absent,
     /// A Unix socket file.
     socket,
-    /// A regular file — never ours to delete.
+    /// A regular file - never ours to delete.
     regular,
-    /// A directory — never ours to delete.
+    /// A directory - never ours to delete.
     directory,
     /// A symlink, FIFO, device, or an unreadable/inspectable path.
     other,
@@ -81,7 +81,7 @@ pub fn decide(kind: Kind, listening: bool) Decision {
     return switch (kind) {
         .absent => .start,
         // A socket is only reclaimable when provably dead. "Exists" is not
-        // evidence of a live engine — an accepted connection is.
+        // evidence of a live engine - an accepted connection is.
         .socket => if (listening) .refuse_live else .reclaim,
         .regular, .directory, .other => .refuse_non_socket,
     };
@@ -161,7 +161,7 @@ pub fn reclaim(path: []const u8) !void {
 /// Exclusive advisory lock held for the engine's whole lifetime.
 ///
 /// `flock` is attached to the open file description, so the lock disappears
-/// with the process even after `SIGKILL` — there is no stale-lock cleanup
+/// with the process even after `SIGKILL` - there is no stale-lock cleanup
 /// problem, which is exactly why it is used instead of a PID file. The lock
 /// file itself may be left on disk after a crash; that is inert.
 pub const Lock = struct {

@@ -14,7 +14,7 @@ test "help is printed without a stack trace" {
     defer std.testing.allocator.free(result.stdout);
     defer std.testing.allocator.free(result.stderr);
     try std.testing.expectEqual(@as(u8, 0), result.term.exited);
-    try std.testing.expect(std.mem.indexOf(u8, result.stdout, "nebula — native terminal multiplexer") != null);
+    try std.testing.expect(std.mem.indexOf(u8, result.stdout, "nebula - native terminal multiplexer") != null);
     try std.testing.expectEqual(@as(usize, 0), result.stderr.len);
 }
 

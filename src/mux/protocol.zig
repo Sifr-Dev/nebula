@@ -1,4 +1,4 @@
-//! Multiplexer wire protocol — the product contract between the terminal
+//! Multiplexer wire protocol - the product contract between the terminal
 //! (Janus) and the multiplexer engine (Nebula).
 //!
 //! Today the engine is the `rex` CLI over the framework's `term.server`
@@ -337,7 +337,7 @@ test "send escapes quotes, backslashes, newlines and control bytes" {
 }
 
 test "send escapes a UTF-8 payload byte-for-byte" {
-    const payload = "héllo — 世界";
+    const payload = "héllo - 世界";
     var reply = try roundTrip(testing.allocator, .{ .send = .{ .pane = 1, .data = payload } });
     defer reply.deinit();
     try testing.expectEqualStrings(payload, reply.value.get("data").?.strOf().?);

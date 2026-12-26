@@ -1,4 +1,4 @@
-//! rex — scriptable CLI for the phantom-rex multiplexer server.
+//! rex - scriptable CLI for the phantom-rex multiplexer server.
 //!
 //!   rex serve [--socket PATH]                  run the server (foreground)
 //!   rex ls                                      list panes (JSON)
@@ -187,7 +187,7 @@ fn printJson(allocator: std.mem.Allocator, line: []const u8) !void {
 
 fn usage() void {
     const msg =
-        \\nebula — native terminal multiplexer
+        \\nebula - native terminal multiplexer
         \\  nebula serve [--socket PATH]
         \\  nebula hello
         \\  nebula detach
